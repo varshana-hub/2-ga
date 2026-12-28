@@ -51,15 +51,20 @@
   function initDecor() {
     crystals.length = 0;
     const seedPoints = [
-      { x: 65, y: 120, r: 58, a: -0.45, c: '#5a31a6' },
-      { x: 118, y: 615, r: 64, a: 0.55, c: '#48288a' },
-      { x: 42, y: 410, r: 44, a: 0.1, c: '#34479e' },
-      { x: 1218, y: 135, r: 60, a: 0.48, c: '#6e38b8' },
-      { x: 1235, y: 415, r: 48, a: -0.2, c: '#2f6a91' },
-      { x: 1165, y: 620, r: 68, a: -0.52, c: '#542c99' },
-      { x: 350, y: 52, r: 42, a: 1.5, c: '#3d2a78' },
-      { x: 920, y: 48, r: 44, a: 1.65, c: '#4a2f8f' },
-      { x: 640, y: 688, r: 46, a: -1.57, c: '#362666' },
+      // Purple formations
+      { x: 58, y: 128, r: 64, a: -0.45, c: '#7c3aed', tip: '#ddd6fe', glow: 'rgba(139, 92, 246, 0.32)' },
+      { x: 118, y: 618, r: 68, a: 0.52, c: '#6d28d9', tip: '#e9d5ff', glow: 'rgba(124, 58, 237, 0.30)' },
+      { x: 1218, y: 132, r: 66, a: 0.48, c: '#9333ea', tip: '#f3e8ff', glow: 'rgba(168, 85, 247, 0.30)' },
+      { x: 920, y: 54, r: 46, a: 1.65, c: '#7e22ce', tip: '#e9d5ff', glow: 'rgba(147, 51, 234, 0.25)' },
+      // Blue formations
+      { x: 42, y: 405, r: 52, a: 0.12, c: '#2563eb', tip: '#bfdbfe', glow: 'rgba(59, 130, 246, 0.30)' },
+      { x: 350, y: 58, r: 44, a: 1.48, c: '#1d4ed8', tip: '#dbeafe', glow: 'rgba(37, 99, 235, 0.26)' },
+      { x: 1168, y: 615, r: 70, a: -0.52, c: '#3b82f6', tip: '#dbeafe', glow: 'rgba(59, 130, 246, 0.28)' },
+      // Cyan formations
+      { x: 1236, y: 412, r: 54, a: -0.22, c: '#0891b2', tip: '#cffafe', glow: 'rgba(34, 211, 238, 0.32)' },
+      { x: 640, y: 676, r: 50, a: -1.57, c: '#06b6d4', tip: '#ecfeff', glow: 'rgba(34, 211, 238, 0.30)' },
+      { x: 245, y: 655, r: 38, a: -0.32, c: '#0ea5e9', tip: '#e0f2fe', glow: 'rgba(14, 165, 233, 0.25)' },
+      { x: 1020, y: 650, r: 40, a: 0.34, c: '#22d3ee', tip: '#ecfeff', glow: 'rgba(34, 211, 238, 0.26)' },
     ];
     for (const p of seedPoints) {
       crystals.push(p);
@@ -523,30 +528,50 @@
   }
 
   // --- Rendering ---
-  function drawCrystalCluster(x, y, r, angle, color) {
+  function drawCrystalCluster(x, y, r, angle, color, tip = '#c4b5fd', glow = 'rgba(139,92,246,0.28)') {
     ctx.save();
     ctx.translate(x, y);
+
+    // Soft ambient glow behind the formation
+    const halo = ctx.createRadialGradient(0, -r * 0.2, 4, 0, -r * 0.2, r * 1.65);
+    halo.addColorStop(0, glow);
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, -r * 0.2, r * 1.65, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.rotate(angle);
     for (let i = -1; i <= 1; i++) {
       ctx.save();
-      ctx.rotate(i * 0.34);
-      const h = r * (i === 0 ? 1.15 : 0.78);
-      const w = r * 0.32;
-      const grad = ctx.createLinearGradient(0, -h, 0, h * 0.2);
-      grad.addColorStop(0, '#c4b5fd');
-      grad.addColorStop(0.35, color);
-      grad.addColorStop(1, '#18102d');
+      ctx.rotate(i * 0.36);
+      const h = r * (i === 0 ? 1.18 : 0.8);
+      const w = r * (i === 0 ? 0.34 : 0.27);
+      const grad = ctx.createLinearGradient(0, -h, 0, h * 0.25);
+      grad.addColorStop(0, tip);
+      grad.addColorStop(0.32, color);
+      grad.addColorStop(1, '#120b24');
       ctx.fillStyle = grad;
-      ctx.globalAlpha = 0.52;
+      ctx.globalAlpha = 0.78;
       ctx.beginPath();
       ctx.moveTo(0, -h);
-      ctx.lineTo(w, -h * 0.15);
-      ctx.lineTo(w * 0.7, h * 0.25);
-      ctx.lineTo(-w * 0.7, h * 0.25);
-      ctx.lineTo(-w, -h * 0.15);
+      ctx.lineTo(w, -h * 0.16);
+      ctx.lineTo(w * 0.72, h * 0.26);
+      ctx.lineTo(-w * 0.72, h * 0.26);
+      ctx.lineTo(-w, -h * 0.16);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = 'rgba(220,205,255,0.28)';
+
+      // Inner crystal facet highlight
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.beginPath();
+      ctx.moveTo(0, -h);
+      ctx.lineTo(w * 0.45, -h * 0.14);
+      ctx.lineTo(0, h * 0.22);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(235, 245, 255, 0.38)';
       ctx.lineWidth = 1.2;
       ctx.stroke();
       ctx.restore();
@@ -554,17 +579,189 @@
     ctx.restore();
   }
 
+  function drawCavernWalls() {
+    ctx.save();
+    // Upper rock ceiling silhouette
+    const ceilGrad = ctx.createLinearGradient(0, 0, 0, 115);
+    ceilGrad.addColorStop(0, '#090616');
+    ceilGrad.addColorStop(1, '#1c1535');
+    ctx.fillStyle = ceilGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(W, 0);
+    ctx.lineTo(W, 74);
+    ctx.lineTo(1160, 96);
+    ctx.lineTo(1010, 62);
+    ctx.lineTo(840, 88);
+    ctx.lineTo(640, 56);
+    ctx.lineTo(440, 86);
+    ctx.lineTo(260, 58);
+    ctx.lineTo(115, 92);
+    ctx.lineTo(0, 70);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(139, 92, 246, 0.22)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Lower rock floor silhouette
+    const floorGrad = ctx.createLinearGradient(0, H - 105, 0, H);
+    floorGrad.addColorStop(0, '#18112e');
+    floorGrad.addColorStop(1, '#070412');
+    ctx.fillStyle = floorGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(W, H);
+    ctx.lineTo(W, H - 72);
+    ctx.lineTo(1140, H - 96);
+    ctx.lineTo(960, H - 64);
+    ctx.lineTo(790, H - 86);
+    ctx.lineTo(640, H - 60);
+    ctx.lineTo(480, H - 88);
+    ctx.lineTo(290, H - 64);
+    ctx.lineTo(130, H - 94);
+    ctx.lineTo(0, H - 68);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(34, 211, 238, 0.2)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawRockyPlatform(cx, cy, w, h, rimColor) {
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Shadow underneath
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(0, h * 0.52, w * 0.48, h * 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Faceted rock body
+    const bodyGrad = ctx.createLinearGradient(0, -h * 0.4, 0, h * 0.55);
+    bodyGrad.addColorStop(0, '#2e2450');
+    bodyGrad.addColorStop(0.5, '#1b1433');
+    bodyGrad.addColorStop(1, '#0d091c');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.5, -h * 0.15);
+    ctx.lineTo(-w * 0.34, -h * 0.42);
+    ctx.lineTo(w * 0.34, -h * 0.42);
+    ctx.lineTo(w * 0.5, -h * 0.15);
+    ctx.lineTo(w * 0.38, h * 0.36);
+    ctx.lineTo(0, h * 0.5);
+    ctx.lineTo(-w * 0.38, h * 0.36);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing mineral ledge top
+    ctx.strokeStyle = rimColor;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.46, -h * 0.18);
+    ctx.lineTo(-w * 0.32, -h * 0.40);
+    ctx.lineTo(w * 0.32, -h * 0.40);
+    ctx.lineTo(w * 0.46, -h * 0.18);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawWindChamber() {
+    const cx = 610, cy = 360;
+    const pulse = 0.5 + 0.5 * Math.sin(time * 1.8);
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Outer ambient chamber glow
+    const glow = ctx.createRadialGradient(0, 0, 30, 0, 0, 260);
+    glow.addColorStop(0, `rgba(34, 211, 238, ${0.14 + pulse * 0.06})`);
+    glow.addColorStop(0.45, 'rgba(99, 102, 241, 0.10)');
+    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 260, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Octagonal quartz-stone chamber ring
+    ctx.fillStyle = 'rgba(18, 13, 38, 0.62)';
+    ctx.strokeStyle = 'rgba(125, 211, 252, 0.24)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+      const px = Math.cos(a) * 195;
+      const py = Math.sin(a) * 195;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Rotating arcane airflow conduit ring
+    ctx.save();
+    ctx.rotate(time * 0.18);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([16, 12]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 148, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Inner counter-rotating ring
+    ctx.save();
+    ctx.rotate(-time * 0.26);
+    ctx.strokeStyle = 'rgba(167, 139, 250, 0.30)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([8, 10]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 96, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Chamber core emblem
+    const core = ctx.createRadialGradient(0, 0, 2, 0, 0, 42);
+    core.addColorStop(0, `rgba(165, 243, 252, ${0.42 + pulse * 0.18})`);
+    core.addColorStop(0.5, 'rgba(59, 130, 246, 0.18)');
+    core.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(0, 0, 42, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
+    ctx.font = '700 10px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('CENTRAL WIND-CONTROL CHAMBER', 0, 174);
+
+    ctx.restore();
+  }
+
   function drawBackground() {
-    const bg = ctx.createRadialGradient(W * 0.5, H * 0.45, 60, W * 0.5, H * 0.5, 760);
-    bg.addColorStop(0, '#20173d');
-    bg.addColorStop(0.55, '#120d26');
-    bg.addColorStop(1, '#080512');
+    const bg = ctx.createRadialGradient(W * 0.48, H * 0.5, 50, W * 0.5, H * 0.5, 780);
+    bg.addColorStop(0, '#241a4a');
+    bg.addColorStop(0.42, '#141133');
+    bg.addColorStop(0.78, '#0c0820');
+    bg.addColorStop(1, '#05030d');
     ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Distant glowing blue/cyan cavern haze
+    const haze = ctx.createRadialGradient(W * 0.5, H * 0.5, 10, W * 0.5, H * 0.5, 420);
+    haze.addColorStop(0, 'rgba(34, 211, 238, 0.08)');
+    haze.addColorStop(0.6, 'rgba(124, 58, 237, 0.07)');
+    haze.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = haze;
     ctx.fillRect(0, 0, W, H);
 
     // Subtle hexagonal quartz facet grid
     ctx.save();
-    ctx.strokeStyle = 'rgba(167, 139, 250, 0.05)';
+    ctx.strokeStyle = 'rgba(167, 139, 250, 0.045)';
     ctx.lineWidth = 1;
     const step = 64;
     for (let x = 0; x < W + step; x += step) {
@@ -581,10 +778,19 @@
     }
     ctx.restore();
 
-    for (const c of crystals) drawCrystalCluster(c.x, c.y, c.r, c.a, c.c);
+    drawCavernWalls();
+    drawWindChamber();
+
+    // Rocky platforms beneath key zones
+    drawRockyPlatform(170, 560, 175, 58, 'rgba(56, 189, 248, 0.45)');
+    drawRockyPlatform(430, 568, 220, 62, 'rgba(167, 139, 250, 0.48)');
+    drawRockyPlatform(770, 588, 210, 58, 'rgba(34, 211, 238, 0.42)');
+    drawRockyPlatform(1088, 576, 175, 60, 'rgba(192, 132, 252, 0.45)');
+
+    for (const c of crystals) drawCrystalCluster(c.x, c.y, c.r, c.a, c.c, c.tip, c.glow);
 
     for (const m of motes) {
-      ctx.fillStyle = `hsla(${m.hue}, 85%, 78%, ${m.alpha})`;
+      ctx.fillStyle = `hsla(${m.hue}, 88%, 80%, ${m.alpha})`;
       ctx.beginPath();
       ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
       ctx.fill();
